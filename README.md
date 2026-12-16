@@ -1,4 +1,6 @@
-# ml-phase-ladder
+# Four stages of a recommendation system
+
+[Run the project](#run-it) · [Code map](#code-map)
 
 A small, fully runnable demonstration of a four-phase discipline for building
 ML systems, on a synthetic movie-recommendation task. The core rule -- the
@@ -46,25 +48,18 @@ keep a strong, honestly evaluated baseline from the previous phase.
 
 | File | Responsibility | How it fits |
 |---|---|---|
-| `data.py` | Seeded synthetic implicit-feedback generator: 2000 users, 500 movies with genres, power-law popularity, user genre affinities, latent factors, noise; temporal per-user train/val/test split; shared feature builder and negative sampler | Single source of data and features for every phase; all statistics are train-only (no leakage) |
-| `evaluate.py` | Ranking evaluation: mask seen items, take each user's top-10, compute HitRate@10, Precision@10, Coverage@10; defines `PhaseOutcome` | One shared function used by all four phases, so comparisons are apples-to-apples |
-| `phase1_heuristic.py` | Top-10 most-popular recommender (train counts only) | Establishes the non-ML floor |
-| `phase2_simple.py` | Logistic regression on 3 basic features, default hyperparameters | Validates the pipeline; must beat phase 1 |
-| `phase3_tuned.py` | Same family, optimized: 12 engineered features, penalty/C grid selected on validation HitRate@10, 6 negatives per positive | The optimization phase; must beat phase 2 |
-| `phase4_complex.py` | Numpy logistic matrix factorization: item bias + 16 latent factors, minibatch SGD, sampled negatives, early stopping on validation | The complexity phase; must beat phase 3 |
-| `ladder.py` | CLI orchestrator: runs phases in order, applies the baseline-ladder rule, prints verdicts and the summary table, writes `results/ladder_report.json` and `results/ladder_report.md` | The referee |
-| `requirements.txt` | numpy, scikit-learn | Only dependencies |
+| [`data.py`](data.py) | Seeded synthetic implicit-feedback generator: 2000 users, 500 movies with genres, power-law popularity, user genre affinities, latent factors, noise; temporal per-user train/val/test split; shared feature builder and negative sampler | Single source of data and features for every phase; all statistics are train-only (no leakage) |
+| [`evaluate.py`](evaluate.py) | Ranking evaluation: mask seen items, take each user's top-10, compute HitRate@10, Precision@10, Coverage@10; defines `PhaseOutcome` | One shared function used by all four phases, so comparisons are apples-to-apples |
+| [`phase1_heuristic.py`](phase1_heuristic.py) | Top-10 most-popular recommender (train counts only) | Establishes the non-ML floor |
+| [`phase2_simple.py`](phase2_simple.py) | Logistic regression on 3 basic features, default hyperparameters | Validates the pipeline; must beat phase 1 |
+| [`phase3_tuned.py`](phase3_tuned.py) | Same family, optimized: 12 engineered features, penalty/C grid selected on validation HitRate@10, 6 negatives per positive | The optimization phase; must beat phase 2 |
+| [`phase4_complex.py`](phase4_complex.py) | Numpy logistic matrix factorization: item bias + 16 latent factors, minibatch SGD, sampled negatives, early stopping on validation | The complexity phase; must beat phase 3 |
+| [`ladder.py`](ladder.py) | CLI orchestrator: runs phases in order, applies the baseline-ladder rule, prints verdicts and the summary table, writes `results/ladder_report.json` and `results/ladder_report.md` | The referee |
+| [`requirements.txt`](requirements.txt) | numpy, scikit-learn | Only dependencies |
 
 ## The ladder
 
-```mermaid
-flowchart LR
-    D[("data.py<br/>synthetic interactions<br/>+ temporal split")] --> P1
-    P1["Phase 1<br/>popularity heuristic<br/>(no ML)"] -->|must beat| P2
-    P2["Phase 2<br/>logistic regression<br/>(basic features)"] -->|must beat| P3
-    P3["Phase 3<br/>tuned LR<br/>(engineered features)"] -->|must beat| P4
-    P4["Phase 4<br/>matrix factorization<br/>(latent factors)"]
-```
+![Four stages of a recommendation system workflow from data.py to Phase 4](docs/architecture.svg)
 
 ## Task and metrics
 
